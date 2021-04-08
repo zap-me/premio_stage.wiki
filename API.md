@@ -1,3 +1,9 @@
+# Premio Pay API Documentation
+
+Version: 1.0
+
+Date: 2021/04
+
 ## HTTP REST
 
 All endpoints are POST (unless otherwise specified) with both request and response of type “application/json”
@@ -197,3 +203,14 @@ You will now receive `tx` events whenever there is a transaction created that ef
    * “recipient” (string):
    * “amount” (int):
    * “attachment” (string):
+
+
+```mermaid
+sequenceDiagram
+Client ->> Server: Connect websocket
+Server -->> Client: 'connect' event
+Client ->> Server: emit 'auth'
+Server -->> Client: 'info' event ("authenticated!")
+Note right of Server: Client is now connected<br> and authenticated such<br> that it will recieve 'tx' events
+Server -->> Client: 'tx' event
+```
