@@ -1,0 +1,185 @@
+## HTTP REST
+
+All endpoints are POST (unless otherwise specified) with both request and response of type “application/json”
+
+Financial numbers are always an integer and represent one "cent" (1/100) of a token.
+
+##### HTTP 400 responses:
+The body of the response describes the error:
+   * "authentication failed": The authentication failed
+   * "old nonce": An old nonce was used
+   * "invalid json": the request body was not valid JSON
+   * "'<PARAM>' not found": the named parameter was not found in the request
+   * "invalid email": The email parameter is invalid
+   * "empty password": The password parameter is empty
+   * "photo data too large": The photo data parameter is too large
+   * "not found": The requested object is not found
+   * "not created": The requested object is not (yet) created
+   * "expired": The request has expired
+   * "internal error": An internal error occurred
+
+## API Authorization
+
+Certain API endpoints require signing with the API secret.
+
+Authorization is achieved with an HMAC SHA256 signature.
+
+1. Use the ASCII bytes representation of the request body as the message
+2. Compute the HMAC SHA256 of the message using the ASCII bytes representation of the api secret
+   `signature = HmacSha256(api_secret, message)`
+3. Convert the signature into a base64 string
+   `signature = base64.b64encode(signature)`
+4. Provide the signature as a header (`X-Signature`) in the request 
+
+## Account/API KEY creation
+
+### Public API Endpoints
+
+#### Endpoint: “paydb/user_register”
+
+Used by an application to create an account for a user.
+
+Request fields:
+   * “email” (string): The email address of the account to create
+   * “password” (string): The password of the account to create
+   * “first_name” (string): The users first name
+   * “last_name” (string): The users last name
+   * “photo” (string): The users photo data (base64 encoded if type is 'raster')
+   * “photo_type” (string): The photo data type ('raster' or 'svg')
+
+#### Endpoint: “paydb/api_key_create”
+
+Used to create an API KEY for the user
+
+Request fields:
+   * “email” (string): The email address of the account to create an API KEY for
+   * “password” (string): The password of the account to create an API KEY for
+   * “device_name” (string): The device name of the API KEY to attach to the account
+
+Response fields:
+   * "token" (string): The API KEY token
+   * "secret" (string): The API KEY secret
+   * "device_name" (string): The API KEY device name
+   * "expiry" (int): The API KEY expiry (unix timestamp)
+
+#### Endpoint: “paydb/api_key_request”
+
+Used to request an API KEY for the user
+
+Request fields:
+   * “email” (string): The email address of the account to create an API KEY for
+   * “device_name” (string): The device name of the API KEY to attach to the account
+
+Response fields:
+   * "token" (string): The API KEY request token
+
+#### Endpoint: “paydb/api_key_claim”
+
+Used to claim a requested API KEY once the user has confirmed the request 
+
+Request fields:
+   * “token” (string): The API KEY request token
+
+Response fields:
+   * "token" (string): The API KEY token
+   * "secret" (string): The API KEY secret
+   * "device_name" (string): The API KEY device name
+   * "expiry" (int): The API KEY expiry (unix timestamp)
+
+### Private API Endpoints
+
+## Account
+
+#### Endpoint: “paydb/user_info”
+
+Used to retreive the account information for a user
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * “email” (string): The email of the user to request (use NULL or empty string to query the current user)
+
+Response fields:
+   * "email" (string): The email of the user queryied
+   * "balance" (int): The balance of the user (-1 if not authorized to view)
+   * "photo" (string): The profile image data
+   * "photo_type" (string): The profile image data type ('raster' or 'svg')
+   * "roles" (array<string>): The list of roles the user has (empty if not authorized to view)
+   * "permissions" (array<string>): The list of permissions the user has (empty if not authorized to view)
+
+#### Endpoint: “paydb/user_transactions”
+
+View user transactions
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * “offset” (int): The offset
+   * “limit” (int): The limit (max 1000)
+
+Response fields:
+   * “txs” (array): An array of transaction objects
+      * “token” (string):
+      * “timestamp” (int):
+      * “action” (string):
+      * “sender” (string):
+      * “recipient” (string):
+      * “amount” (int):
+      * “attachment” (string):
+
+#### Endpoint: “paydb/transaction_create”
+
+Create a transaction
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * “action” (string): The transaction action
+   * “recipient” (string): The transaction recipient
+   * “amount” (int): The transaction amount
+   * “attachment” (string): The transaction attachment
+
+Response fields:
+   * “tx” (object): The created transaction
+      * “token” (string):
+      * “timestamp” (int):
+      * “action” (string):
+      * “sender” (string):
+      * “recipient” (string):
+      * “amount” (int):
+      * “attachment” (string):
+
+#### Endpoint: “paydb/transaction_info”
+
+Query a transaction
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * “token” (string): The transaction token
+
+Response fields:
+   * “tx” (object): The queryed transaction
+      * “token” (string):
+      * “timestamp” (int):
+      * “action” (string):
+      * “sender” (string):
+      * “recipient” (string):
+      * “amount” (int):
+      * “attachment” (string):
+
+## Websocket
+
+Todo…
+
+
+
+
