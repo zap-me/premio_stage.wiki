@@ -178,8 +178,22 @@ Response fields:
 
 ## Websocket
 
-Todo…
+The websocket communication uses the `socket.io` protocol (https://socket.io/) 
 
+Connect to the `/paydb` namespace
 
+Emit an `auth` event with a JSON object having the following fields:
+   * "signature" (string): The HMAC SHA256 signature (for the message use the string representation of the nonce)
+   * "api_key" (string): The API KEY token
+   * "nonce" (int): The request nonce
 
+If authentication is valid you will receive an `info` event confirming it.
 
+You will now receive `tx` events whenever there is a transaction created that effects your account, the `tx` event will have a JSON object the following fields:
+   * “token” (string):
+   * “timestamp” (int):
+   * “action” (string):
+   * “sender” (string):
+   * “recipient” (string):
+   * “amount” (int):
+   * “attachment” (string):
