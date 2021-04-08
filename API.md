@@ -9,7 +9,7 @@ The body of the response describes the error:
    * "authentication failed": The authentication failed
    * "old nonce": An old nonce was used
    * "invalid json": the request body was not valid JSON
-   * "'<PARAM>' not found": the named parameter was not found in the request
+   * "'{PARAM}' not found": the named parameter was not found in the request
    * "invalid email": The email parameter is invalid
    * "empty password": The password parameter is empty
    * "photo data too large": The photo data parameter is too large
