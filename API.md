@@ -1,28 +1,24 @@
+
 # Premio Pay API Documentation
 
-Version: 1.0
+Version: 1.1
 
-Date: 2021/04
+Date: 2021/04/08
 
-## HTTP REST
+## QR Codes
 
-All endpoints are POST (unless otherwise specified) with both request and response of type “application/json”
+The mobile payment app can scan QR codes in order to quickly collect all the details of a requested payment
 
-Financial numbers are always an integer and represent one "cent" (1/100) of a token.
+The payment QR code has the following format:
+`premio<VENDOR_SUFFIX>://<EMAIL>?amount=<AMOUNT_CENTS>&attachment=<ATTACHMENT>`
 
-##### HTTP 400 responses:
-The body of the response describes the error:
-   * "authentication failed": The authentication failed
-   * "old nonce": An old nonce was used
-   * "invalid json": the request body was not valid JSON
-   * "'{PARAM}' not found": the named parameter was not found in the request
-   * "invalid email": The email parameter is invalid
-   * "empty password": The password parameter is empty
-   * "photo data too large": The photo data parameter is too large
-   * "not found": The requested object is not found
-   * "not created": The requested object is not (yet) created
-   * "expired": The request has expired
-   * "internal error": An internal error occurred
+   * VENDOR_SUFFIX: A specific suffix to denote the type of payment
+   * EMAIL: The payment recipient
+   * AMOUNT: The amount of the token in 'cents' (1/100) to send in the transaction
+   * ATTACHMENT: A text field for any transaction metadata
+
+Example:
+`premiocoffeecoins://daniel@coffeecoin.com?amount=560&attachment=INV474263`
 
 ## API Authorization
 
@@ -30,14 +26,36 @@ Certain API endpoints require signing with the API secret.
 
 Authorization is achieved with an HMAC SHA256 signature.
 
-1. Use the ASCII bytes representation of the request body as the message
+1. For the message use the ASCII bytes representation of:
+	a) REST requests: the request body
+	b) Websocket connection: the nonce as a string
 2. Compute the HMAC SHA256 of the message using the ASCII bytes representation of the api secret
    `signature = HmacSha256(api_secret, message)`
 3. Convert the signature into a base64 string
    `signature = base64.b64encode(signature)`
-4. Provide the signature as a header (`X-Signature`) in the request 
+4. Provide the signature:
+	a) REST requests: in the header `X-Signature`
+	b) Websocket connection: the `signature` field of the `auth` event
 
-## Account/API KEY creation
+## HTTP REST
+
+All endpoints are POST (unless otherwise specified) with both request and response of type `application/json`
+
+Financial numbers are always an integer and represent one "cent" (1/100) of a token.
+
+### HTTP 400 responses:
+The body of the response describes the error:
+   * "authentication failed": The authentication failed
+   * "old nonce": An old nonce was used
+   * "invalid json": the request body was not valid JSON
+   * "'\<PARAM\>' not found": the named parameter was not found in the request
+   * "invalid email": The email parameter is invalid
+   * "empty password": The password parameter is empty
+   * "photo data too large": The photo data parameter is too large
+   * "not found": The requested object is not found
+   * "not created": The requested object is not (yet) created
+   * "expired": The request has expired
+   * "internal error": An internal error occurred
 
 ### Public API Endpoints
 
@@ -94,11 +112,9 @@ Response fields:
 
 ### Private API Endpoints
 
-## Account
-
 #### Endpoint: “paydb/user_info”
 
-Used to retreive the account information for a user
+Used to retrieve the account information for a user
 
 _Requires authorisation_
 
@@ -108,7 +124,7 @@ Request fields:
    * “email” (string): The email of the user to request (use NULL or empty string to query the current user)
 
 Response fields:
-   * "email" (string): The email of the user queryied
+   * "email" (string): The email of the user queried
    * "balance" (int): The balance of the user (-1 if not authorized to view)
    * "photo" (string): The profile image data
    * "photo_type" (string): The profile image data type ('raster' or 'svg')
@@ -173,7 +189,7 @@ Request fields:
    * “token” (string): The transaction token
 
 Response fields:
-   * “tx” (object): The queryed transaction
+   * “tx” (object): The queried transaction
       * “token” (string):
       * “timestamp” (int):
       * “action” (string):
@@ -186,24 +202,20 @@ Response fields:
 
 The websocket communication uses the `socket.io` protocol (https://socket.io/) 
 
-Connect to the `/paydb` namespace
-
-Emit an `auth` event with a JSON object having the following fields:
-   * "signature" (string): The HMAC SHA256 signature (for the message use the string representation of the nonce)
-   * "api_key" (string): The API KEY token
-   * "nonce" (int): The request nonce
-
-If authentication is valid you will receive an `info` event confirming it.
-
-You will now receive `tx` events whenever there is a transaction created that effects your account, the `tx` event will have a JSON object the following fields:
-   * “token” (string):
-   * “timestamp” (int):
-   * “action” (string):
-   * “sender” (string):
-   * “recipient” (string):
-   * “amount” (int):
-   * “attachment” (string):
-
+ 1. Connect to the `/paydb` namespace
+ 2. Emit an `auth` event with a JSON object having the following fields:
+     * "signature" (string): The HMAC SHA256 signature
+      * "api_key" (string): The API KEY token
+      * "nonce" (int): The request nonce
+ 3. If authentication is valid you will receive an `info` event confirming it.
+ 4. You will now receive `tx` events whenever there is a transaction created that effects your account, the `tx` event will have a JSON object the following fields:
+      * “token” (string):
+      * “timestamp” (int):
+      * “action” (string):
+      * “sender” (string):
+      * “recipient” (string):
+      * “amount” (int):
+      * “attachment” (string):
 
 ```mermaid
 sequenceDiagram
