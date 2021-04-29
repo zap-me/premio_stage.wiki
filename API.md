@@ -1,24 +1,9 @@
 
-# Premio Pay API Documentation
+# Premio Stage API Documentation
 
-Version: 1.1
+Version: 1.2
 
-Date: 2021/04/08
-
-## QR Codes
-
-The mobile payment app can scan QR codes in order to quickly collect all the details of a requested payment
-
-The payment QR code has the following format:
-`premio<VENDOR_SUFFIX>://<EMAIL>?amount=<AMOUNT_CENTS>&attachment=<ATTACHMENT>`
-
-   * VENDOR_SUFFIX: A specific suffix to denote the type of payment
-   * EMAIL: The payment recipient
-   * AMOUNT: The amount of the token in 'cents' (1/100) to send in the transaction
-   * ATTACHMENT: A text field for any transaction metadata
-
-Example:
-`premiocoffeecoins://daniel@coffeecoin.com?amount=560&attachment=INV474263`
+Date: 2021/04/29
 
 ## API Authorization
 
@@ -56,6 +41,54 @@ The body of the response describes the error:
    * "not created": The requested object is not (yet) created
    * "expired": The request has expired
    * "internal error": An internal error occurred
+
+## General
+
+### Private API Endpoints
+
+#### Endpoint: “payment_create”
+
+Used to create a token distribution email/link ('magic link'). The user must have the `admin` or `authorizer` role.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce 
+   * “reason” (string): The reason for the token distribution
+   * “category” (string): The category to apply
+   * “recipient” (string): The email or mobile number of the recipient
+   * “amount” (int): The amount (cents) to send
+   * “message” (int): The message to show to the recipient
+
+Response fields:
+   * "proposal" (object): The payment proposal
+      * "reason" (string):
+      * "category" (string):
+      * "status" (string):
+      * "payment" (object):
+         * "amount" (int):
+         * "email" (string):
+         * "mobile" (string):
+         * "message" (string):
+         * "status" (string):
+
+## Premio Pay
+
+### QR Codes
+
+The mobile payment app can scan QR codes in order to quickly collect all the details of a requested payment
+
+The payment QR code has the following format:
+`premio<VENDOR_SUFFIX>://<EMAIL>?amount=<AMOUNT_CENTS>&attachment=<ATTACHMENT>`
+
+   * VENDOR_SUFFIX: A specific suffix to denote the type of payment
+   * EMAIL: The payment recipient
+   * AMOUNT: The amount of the token in 'cents' (1/100) to send in the transaction
+   * ATTACHMENT: A text field for any transaction metadata
+
+Example:
+`premiocoffeecoins://daniel@coffeecoin.com?amount=560&attachment=INV474263`
 
 ### Public API Endpoints
 
@@ -226,3 +259,4 @@ Server -->> Client: 'info' event ("authenticated!")
 Note right of Server: Client is now connected<br> and authenticated such<br> that it will recieve 'tx' events
 Server -->> Client: 'tx' event
 ```
+
