@@ -1,9 +1,20 @@
 
 # Premio Stage API Documentation
 
-Version: 1.2
+Version: 1.3
 
-Date: 2021/04/29
+Date: 2021/07/19
+
+## Changelog
+
+### 1.3
+2021/07/19
+ - Added reward section
+ - Moved `payment_create` to reward section (renamed to `reward_create`
+
+### 1.2
+2021/04/39
+ - Added `payment_create` to general section
 
 ## API Authorization
 
@@ -41,37 +52,6 @@ The body of the response describes the error:
    * "not created": The requested object is not (yet) created
    * "expired": The request has expired
    * "internal error": An internal error occurred
-
-## General
-
-### Private API Endpoints
-
-#### Endpoint: “payment_create”
-
-Used to create a token distribution email/link ('magic link'). The user must have the `admin` or `authorizer` role.
-
-_Requires authorisation_
-
-Request fields:
-   * “api_key” (string): The API KEY token
-   * “nonce” (int): The request nonce 
-   * “reason” (string): The reason for the token distribution
-   * “category” (string): The category to apply
-   * “recipient” (string): The email or mobile number of the recipient
-   * “amount” (int): The amount (cents) to send
-   * “message” (int): The message to show to the recipient
-
-Response fields:
-   * "proposal" (object): The payment proposal
-      * "reason" (string):
-      * "category" (string):
-      * "status" (string):
-      * "payment" (object):
-         * "amount" (int):
-         * "email" (string):
-         * "mobile" (string):
-         * "message" (string):
-         * "status" (string):
 
 ## Premio Pay
 
@@ -260,3 +240,141 @@ Note right of Server: Client is now connected<br> and authenticated such<br> tha
 Server -->> Client: 'tx' event
 ```
 
+## Reward
+
+### Private API Endpoints
+
+#### Endpoint: “reward/reward_create”
+
+Used to create a token reward link. The user must have the `admin` or `authorizer` role.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce 
+   * “reason” (string): The reason for the token distribution
+   * “category” (string): The category to apply
+   * “recipient” (string): The email or mobile number of the recipient
+   * “amount” (int): The amount (cents) to send
+   * “message” (int): The message to show to the recipient
+
+Response fields:
+   * "proposal" (object): The payment proposal
+      * "reason" (string):
+      * "category" (string):
+      * "status" (string):
+      * "payment" (object):
+         * "amount" (int):
+         * "email" (string):
+         * "mobile" (string):
+         * "message" (string):
+         * "status" (string):
+
+#### Endpoint: “reward/referral_config”
+
+Used to get the current configuration of referrals.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce 
+
+Response fields:
+   * "reward_sender_type" (string): Always is`fixed`
+   * "reward_sender" (int): The fixed token reward
+   * "reward_recipient_type" (string): One of `fixed` or `percent`
+   * "reward_recipient" (int): The fixed token reward (`fixed`) or the percent discount (`percent`)
+   * "recipient_min_spend" (int): The minimum the recipient must spend to activate the referral reward
+   * "spend_asset" (string): The asset to denominate the minimum spend amount (eg `NZD`)
+   
+#### Endpoint: “reward/referral_create”
+
+Used to create a referral.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * "recipient" (string): The recipient of the referral (must not be a current user)
+
+#### Endpoint: “reward/referral_remind”
+
+Used to remind a recipient of their pending referral reward.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * "token" (string): The unique token of the referral
+ 
+#### Endpoint: “reward/referral_list”
+
+Get the users list of sent referrals.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce 
+
+Response fields:
+* “refs” (array): An array of referral objects
+      * “token” (string):
+      * “date” (string):
+      * “recipient” (string):
+      * “reward_sender_type” (string):
+      * “reward_sender” (int):
+      * “reward_recipient_type” (string):
+      * “reward_recipient” (int):
+      * "recipient_min_spend" (int):
+      * "status" (string):
+ 
+#### Endpoint: “reward/referral_validate”
+
+Used by a merchant to validate a referral. The user must have the `admin` or `referral_claimer` role.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * "token" (string): The referral token
+
+Response fields:
+* “referral” (object):
+      * “token” (string):
+      * “date” (string):
+      * “recipient” (string):
+      * “reward_sender_type” (string):
+      * “reward_sender” (int):
+      * “reward_recipient_type” (string):
+      * “reward_recipient” (int):
+      * "recipient_min_spend" (int):
+      * "status" (string):
+   
+#### Endpoint: “reward/referral_claim”
+
+Used by a merchant to claim a referral when it has confirmed the recipient has made a purchase which meets the referral parameters. The user must have the `admin` or `referral_claimer` role. Once a referral is claimed any fixed token rewards are sent.
+
+_Requires authorisation_
+
+Request fields:
+   * “api_key” (string): The API KEY token
+   * “nonce” (int): The request nonce
+   * "token" (string): The referral token
+
+Response fields:
+* “referral” (object):
+      * “token” (string):
+      * “date” (string):
+      * “recipient” (string):
+      * “reward_sender_type” (string):
+      * “reward_sender” (int):
+      * “reward_recipient_type” (string):
+      * “reward_recipient” (int):
+      * "recipient_min_spend" (int):
+      * "status" (string):
