@@ -1,12 +1,17 @@
 
 # Premio Stage API Documentation
 
-Version: 1.3
+Version: 1.4
 
-Date: 2021/07/19
+Date: 2022/07/01
 
 ## Changelog
 
+### 1.4
+2022/07/01
+ - Added `token` field to `reward_create` response
+ - Added Reward QR code documentation 
+ 
 ### 1.3
 2021/07/19
  - Added reward section
@@ -57,6 +62,7 @@ The body of the response describes the error:
 
 ### QR Codes
 
+#### Payment
 The mobile payment app can scan QR codes in order to quickly collect all the details of a requested payment
 
 The payment QR code has the following format:
@@ -69,6 +75,19 @@ The payment QR code has the following format:
 
 Example:
 `premiocoffeecoins://daniel@coffeecoin.com?amount=560&attachment=INV474263`
+
+#### Reward
+The mobile payment app can scan QR codes in order to claim rewards. Generally the reward link is sent to the user so they can click the link on mobile or scan the QR code displayed at the link location but the caller of the `reward/reward_create` API can also create the same reward QR code if they want to show it on a different media.
+
+The reward QR code has the following format:
+`premiostage<VENDOR_SUFFIX>://<SERVER>/claim_payment/<REWARD_TOKEN>?scheme=https`
+
+   * VENDOR_SUFFIX: A specific suffix to denote the type of reward
+   * SERVER: The Premio Stage server host
+   * REWARD_TOKEN: The unique reward code
+
+Example:
+`premiostagecoffeecoins://coffee.zap.me/claim_payment/84e53528bb9ab135?scheme=https`
 
 ### Public API Endpoints
 
@@ -248,6 +267,8 @@ Server -->> Client: 'tx' event
 
 Used to create a token reward link. The user must have the `admin` or `authorizer` role.
 
+The “recipient” field must be a valid email or mobile number in order for the reward to be able to be claimed.
+
 _Requires authorisation_
 
 Request fields:
@@ -264,12 +285,13 @@ Response fields:
       * "reason" (string):
       * "category" (string):
       * "status" (string):
-      * "payment" (object):
-         * "amount" (int):
-         * "email" (string):
-         * "mobile" (string):
-         * "message" (string):
-         * "status" (string):
+    * "payment" (object):
+       * "token" (string)
+       * "amount" (int):
+       * "email" (string):
+       * "mobile" (string):
+       * "message" (string):
+       * "status" (string):
 
 #### Endpoint: “reward/referral_config”
 
